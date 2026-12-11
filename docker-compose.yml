@@ -1,0 +1,8 @@
+# Build and local start of the image with its built-in configuration, which
+# answers the health check and forwards nothing.
+services:
+  haproxy:
+    image: mwaeckerlin/haproxy
+    build: .
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]

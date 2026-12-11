@@ -1,0 +1,4 @@
+# the build reads init.cpp and conf/ alone
+*
+!init.cpp
+!conf

@@ -1,0 +1,98 @@
+# Functional test stack of mwaeckerlin/haproxy, driven by tests/run.sh, which
+# names the compose project and the owner label.
+#
+# `forward` forwards port 10025 with the PROXY protocol v2 to `peer`, which
+# answers with the client address of the header, and port 10143 to a service
+# that does not exist.
+x-labels: &labels
+  claude.machine-run: ${PACTA_LOCK_HOLDER_MACHINE:-}
+  haproxy.e2e-owner: ${E2E_OWNER:?run the stack through tests/run.sh}
+
+x-unprivileged: &unprivileged
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  read_only: true
+  networks: [net]
+
+x-image: &image
+  <<: *unprivileged
+  user: "100:1000"
+
+x-configured: &configured
+  context: ..
+  dockerfile: tests/e2e/Dockerfile
+
+services:
+
+  # no healthcheck of its own: Docker takes the HEALTHCHECK of the image
+  haproxy:
+    <<: *image
+    labels: *labels
+    image: ${E2E_IMAGE:?run the stack through tests/run.sh}
+    build:
+      context: ..
+
+  forward:
+    <<: *image
+    labels: *labels
+    image: ${E2E_IMAGE_FORWARD:?run the stack through tests/run.sh}
+    build:
+      <<: *configured
+      args:
+        BASE: ${E2E_IMAGE:?run the stack through tests/run.sh}
+        CONFIG: tests/e2e/forward.cfg
+    depends_on: [peer]
+
+  nohealth:
+    <<: *image
+    labels: *labels
+    image: ${E2E_IMAGE_NOHEALTH:?run the stack through tests/run.sh}
+    build:
+      <<: *configured
+      args:
+        BASE: ${E2E_IMAGE:?run the stack through tests/run.sh}
+        CONFIG: tests/e2e/nohealth.cfg
+
+  # started by tests/run.sh with `run`: it has to stop with haproxy's alert
+  broken:
+    <<: *image
+    labels: *labels
+    image: ${E2E_IMAGE_BROKEN:?run the stack through tests/run.sh}
+    profiles: [once]
+    build:
+      <<: *configured
+      args:
+        BASE: ${E2E_IMAGE:?run the stack through tests/run.sh}
+        CONFIG: tests/e2e/broken.cfg
+
+  # started by tests/run.sh with `run -c`: the example of the README is valid
+  example:
+    <<: *image
+    labels: *labels
+    image: ${E2E_IMAGE_EXAMPLE:?run the stack through tests/run.sh}
+    profiles: [once]
+    build:
+      <<: *configured
+      args:
+        BASE: ${E2E_IMAGE:?run the stack through tests/run.sh}
+        CONFIG: examples/swarm.cfg
+
+  peer:
+    <<: *unprivileged
+    user: "65534:65534"
+    labels: *labels
+    image: ${E2E_IMAGE_PEER:?run the stack through tests/run.sh}
+    build:
+      context: peer
+    command: ["python3", "-u", "/usr/local/bin/proxy-peer.py", "10025"]
+
+  client:
+    <<: *unprivileged
+    user: "65534:65534"
+    labels: *labels
+    image: ${E2E_IMAGE_PEER:?run the stack through tests/run.sh}
+    entrypoint: ["sleep", "infinity"]
+
+networks:
+  net:
+    labels: *labels

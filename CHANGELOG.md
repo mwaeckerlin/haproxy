@@ -1,0 +1,3 @@
+- 2026-12-11 **1.0.0**
+    - HAProxy forwards the public TCP ports of a Docker Swarm to the services in the overlay network and sends each connection the PROXY protocol v2 header with the client address
+    - Runs as uid 100 without capabilities, on ports above 1024 and a read-only root file system, with a health check on port 8404 and an example configuration for the web, mail and directory images of the family

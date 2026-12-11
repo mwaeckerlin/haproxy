@@ -1,0 +1,23 @@
+{
+  "name": "@mwaeckerlin/haproxy",
+  "version": "1.0.0",
+  "scripts": {
+    "build": "docker compose build",
+    "build:doc": "plantuml -tsvg ARCHITECTURE.md",
+    "start": "docker compose up --build --force-recreate --remove-orphans",
+    "start:daemon": "docker compose up -d --build --force-recreate --remove-orphans",
+    "start:dev": "docker compose up --build --force-recreate --remove-orphans",
+    "stop": "docker compose down",
+    "deploy": "docker compose push",
+    "test": "npm run test:docs && npm run test:pipeline && npm run test:e2e",
+    "test:docs": "bash tests/docs-contract.sh",
+    "test:pipeline": "bash tests/pipeline-contract.sh",
+    "test:e2e": "bash tests/run.sh"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/mwaeckerlin/haproxy.git"
+  },
+  "author": "Marc Wäckerlin",
+  "license": "MIT"
+}

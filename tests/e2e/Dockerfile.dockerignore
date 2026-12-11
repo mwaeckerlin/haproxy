@@ -1,0 +1,4 @@
+# the test images read the configurations alone
+*
+!tests/e2e/*.cfg
+!examples/*.cfg
